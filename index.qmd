@@ -1,0 +1,104 @@
+---
+title: "AI Comic Panel Extractor"
+subtitle: "High-speed computer vision for mobile-optimized comic reading."
+page-layout: article
+---
+
+::: {.grid .align-items-center}
+::: {.g-col-12 .g-col-md-8}
+The **AI Comic Panel Extractor** is a specialized computer vision tool that automatically processes `.cbz` and `.pdf` files. 
+
+By detecting individual panel boundaries, it transforms static, hard-to-read pages into a panel-by-panel experience perfectly suited for mobile readers like **CDisplayEx**, **Perfect Viewer**, or **Panels**.
+
+<br>
+[Download Win64 .exe](https://github.com/ehsanx/Comic-Panel-Extractor/raw/main/dist/Comic-Panel-Extractor_Win_64.exe){.btn .btn-primary .btn-lg role="button"}
+:::
+
+::: {.g-col-12 .g-col-md-4 style="text-align: center;"}
+![](images/banner.png){width=100% style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.15); margin-bottom: 20px;"}
+
+![](images/icon2.png){width=60% style="border-radius: 20px; box-shadow: 0 16px 16px rgba(0,0,0,0.15);"}
+:::
+:::
+
+---
+
+## Core Engine Logic
+
+The extraction engine uses **OpenCV 4.9.0.80** to simulate human visual perception of a page layout. 
+
+### The Process
+1. **Grayscale Conversion:** Strips color to focus on edge contrast.
+2. **Binary Thresholding:** Isolates ink from the "noise" of aged or yellowed paper.
+3. **Dilation:** A mathematical morphology step to close small gaps in hand-drawn or faded panel borders.
+4. **Contour Detection:** Employs `cv2.findContours` to draw final bounding boxes around identified panels.
+
+---
+
+## Deployment Options
+
+::: {.panel-tabset}
+
+### Windows Executable
+The easiest way to run the tool locally. No background dependencies, environments, or installations required.
+
+[Download Win64 .exe](https://github.com/ehsanx/Comic-Panel-Extractor/raw/main/dist/Comic-Panel-Extractor_Win_64.exe){.btn .btn-success role="button"}
+
+### Python CLI / GUI
+For developers or users with an existing Python environment. Run the application directly from source:
+
+```bash
+pip install PyMuPDF opencv-python==4.9.0.80 "numpy<2"
+python desktop_app.py
+```
+
+### Local Web Server
+Deploy the extractor as a browser-based application using React and FastAPI. You must start both servers simultaneously:
+
+* **Backend:** `python backend/main.py`
+* **Frontend:** `cd frontend && npm install && npm run dev`
+
+:::
+
+---
+
+::: {.callout-important}
+## Strict Environment Requirements
+To avoid matrix calculation conflicts with **NumPy 2.0**, please ensure your Python environment uses the following exact versions:
+
+* **Python:** 3.12.x
+* **OpenCV:** `opencv-python==4.9.0.80`
+* **NumPy:** `numpy<2`
+* **PyMuPDF:** Latest stable
+:::
+
+---
+
+## Testing & Archives
+
+The bounding box algorithm is specifically tuned for the narrow gutters and ink-bleed typical of **Golden Age** and **Silver Age** comic scans. You can find excellent public domain material for testing at the following archives:
+
+* [Digital Comic Museum](https://digitalcomicmuseum.com/)
+* [Comic Book Plus](https://comicbookplus.com/)
+* [Internet Archive](https://archive.org/details/comics)
+
+---
+
+## Citation
+
+```bibtex
+@software{LocalComic-Panel-Extractor2026,
+  author = {Karim, ME.},
+  title = {AI Comic Panel Extractor},
+  year = {2026},
+  publisher = {GitHub},
+  url = {https://github.com/ehsanx/Comic-Panel-Extractor}
+}
+```
+
+<br>
+
+::: {.callout-warning}
+## Disclaimer
+This software is provided "AS IS", without warranty of any kind. This tool is intended solely for use with files you legally own or those explicitly in the public domain. Please respect publisher copyrights.
+:::

@@ -1,0 +1,17 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "AI Comic Panel Extractor"
+  navbar:
+    right:
+      - icon: github
+        href: https://github.com/ehsanx/Comic-Panel-Extractor
+        aria-label: GitHub
+
+format:
+  html:
+    theme: cosmo
+    toc: true # This adds a "Table of Contents" on the right so people can jump to sections
+    code-copy: true

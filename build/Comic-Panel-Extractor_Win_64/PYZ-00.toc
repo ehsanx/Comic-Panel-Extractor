@@ -1,4 +1,4 @@
-('E:\\GitHub\\ComicReader\\build\\desktop_app\\PYZ-00.pyz',
+('E:\\GitHub\\Comic-Panel-Extractor\\build\\Comic-Panel-Extractor_Win_64\\PYZ-00.pyz',
  [('__future__',
    'C:\\Users\\wilds\\anaconda3\\envs\\comic_env\\Lib\\__future__.py',
    'PYMODULE'),

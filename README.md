@@ -6,6 +6,18 @@ Instead of struggling with a clunky PDF on a phone screen, this tool converts un
 
 The OpenCV detection algorithm is specifically tuned to handle the hard stuff: narrow gutters, aged paper, and the heavy ink bleed of vintage comic scans.
 
+## 🔬 Technical Details & Known Limitations
+
+**How it works:**
+The engine uses OpenCV to convert each page to grayscale, applies a binary threshold to isolate the ink from the paper, dilates the image to close gaps in the panel borders, and uses contour detection (`cv2.findContours`) to draw bounding boxes around the panels. It then filters out noise based on page-area ratios and nested containment.
+
+**Where it might fail (Please read):**
+Because this relies on visual heuristics rather than publisher-provided metadata, it is not 100% perfect. You may experience incorrect crops or missed panels under the following conditions:
+* **Overlapping Panels / Broken Gutters:** If a character's arm reaches outside a panel and breaks the gutter line, the algorithm may merge two panels together.
+* **Non-Rectangular / Splash Pages:** Circular panels, extreme diagonals, or chaotic splash pages without clear borders will likely confuse the bounding box logic.
+* **Zero-Gutter / Full Bleed:** If the page has no gutters at all (the art goes entirely to the edge of the page), the algorithm cannot slice it.
+* **Floating Text:** Text or dialogue balloons that float in the absolute white space outside of a bordered panel may be ignored by the cropper.
+
 ## 📂 Project Structure
 
 This repository contains three different ways to run the extraction engine: a pre-compiled Windows executable, a Python script, and a Web-Based local server.
@@ -36,7 +48,7 @@ To ensure the OpenCV matrix calculations and PyInstaller build processes execute
 If you do not want to install Python, Node.js, or any background dependencies, you can simply download and run the pre-built Windows application.
 
 1. Navigate to the `dist/` folder in this repository.
-2. Click on `desktop_app.exe`.
+2. Click on `Comic-Panel-Extractor_Win64.exe`.
 3. Click the **Download raw file** button (the download icon on the right side) to save it to your computer.
 4. Double-click the downloaded `.exe` file to launch the converter instantly.
 
@@ -92,6 +104,19 @@ Open your web browser and navigate to `http://localhost:5173`. Upload your file,
 
 ---
 
+## 📚 Where to Find Comics for Testing
+
+Since this extractor is specifically tuned to handle the aged paper, narrow gutters, and ink bleed of vintage scans, it pairs perfectly with historical archives. 
+
+If you want to test the tool, we recommend downloading **Public Domain** golden-age comics from these fantastic legal preservation archives:
+
+* **[Digital Comic Museum](https://digitalcomicmuseum.com/)**: A strictly moderated archive of public domain Golden Age comics. (Requires a free account to download).
+* **[Comic Book Plus](https://comicbookplus.com/)**: Another massive, legally vetted archive of public domain comics, comic strips, and pulps.
+* **[Internet Archive (Comics Collection)](https://archive.org/details/comics)**: A vast library of historical digital materials. (Note: While many items are public domain, users should verify the copyright status of individual uploads).
+* **[The Luminist Archives](https://www.luminist.org/archives/CB/)**: A great historical preservation project featuring vintage periodicals and comics.
+
+---
+
 ## 📝 Citation
 
 If you use this software or the custom OpenCV panel detection algorithm in your work, please cite it as follows:
@@ -109,3 +134,9 @@ Karim, ME. (2026). *AI Comic Panel Extractor*. GitHub. https://github.com/ehsanx
   url = {[https://github.com/ehsanx/Comic-Panel-Extractor](https://github.com/ehsanx/Comic-Panel-Extractor)}
 }
 ```
+
+---
+
+## ⚠️ Disclaimer
+
+This software is provided "AS IS", without warranty of any kind, express or implied. The developer assumes no responsibility for errors, omissions, or damages resulting from the use of this software. This tool is intended for use with files you legally own or those in the public domain. Please respect publisher copyrights.

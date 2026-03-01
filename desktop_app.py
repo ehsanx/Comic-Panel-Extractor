@@ -124,7 +124,7 @@ def process_comic(input_path, output_path, status_var, window):
 
 def select_file():
     input_path = filedialog.askopenfilename(
-        title="Select a Vintage Comic",
+        title="Select a Comic File",
         filetypes=[("Comic Files", "*.pdf *.cbz")]
     )
     if not input_path: return
@@ -146,19 +146,68 @@ def select_file():
     threading.Thread(target=process_comic, args=(input_path, output_path, status_var, root), daemon=True).start()
 
 # --- Build the Windows UI ---
+import sys
+
+# Helper function so the .exe can find the bundled images
+def resource_path(relative_path):
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
+
 root = tk.Tk()
-root.title("Universal Comic Panel Cropper")
-root.geometry("450x200")
-root.eval('tk::PlaceWindow . center') # Center on screen
+root.title("AI Comic Panel Extractor")
 
-tk.Label(root, text="AI Comic Panel Cropper", font=("Arial", 14, "bold")).pack(pady=15)
-tk.Label(root, text="Select a PDF/CBZ to generate a mobile-optimized CBZ.", font=("Arial", 10)).pack(pady=5)
+root.geometry("600x520") 
+root.eval('tk::PlaceWindow . center') 
 
-btn_select = tk.Button(root, text="Select Comic File", font=("Arial", 12), bg="#4CAF50", fg="white", command=select_file, width=20)
-btn_select.pack(pady=10)
+try:
+    icon_path = resource_path(os.path.join("images", "icon.ico"))
+    root.iconbitmap(icon_path)
+except Exception as e:
+    print(f"Icon not found: {e}")
+
+# Load and place the logo image 
+try:
+    img_path = resource_path(os.path.join("images", "banner_col.png"))
+    logo_img = tk.PhotoImage(file=img_path)
+    root.logo_img = logo_img 
+    tk.Label(root, image=logo_img).pack(pady=(15, 0))
+except Exception as e:
+    print(f"Banner not found: {e}")
+
+# Header Section
+tk.Label(root, text="AI Comic Panel Extractor", font=("Arial", 16, "bold")).pack(pady=(20, 0))
+
+# Description Section
+info_frame = tk.Frame(root)
+info_frame.pack(fill=tk.X, padx=40)
+
+tk.Label(info_frame, text="Key Description:", font=("Arial", 10, "bold"), anchor="w").pack(fill=tk.X)
+desc_text = "• A computer vision tool to automatically process .cbz and .pdf files.\n" \
+            "• Detects individual comic panels using AI and extracts them into .cbz.\n" \
+            "• Converts unmapped pages into a panel-by-panel images for mobile."
+tk.Label(info_frame, text=desc_text, font=("Arial", 10), justify=tk.LEFT, anchor="w").pack(fill=tk.X, pady=(5, 15))
+
+# Action Section
+action_frame = tk.Frame(root)
+action_frame.pack(pady=10)
+
+tk.Label(action_frame, text="Select a PDF/CBZ comic to generate a mobile-optimized CBZ file:", font=("Arial", 10)).pack(pady=5)
+btn_select = tk.Button(action_frame, text="Select Comic File", font=("Arial", 12, "bold"), bg="#4CAF50", fg="white", command=select_file, width=25)
+btn_select.pack(pady=5)
 
 status_var = tk.StringVar()
 status_var.set("Status: Ready.")
-tk.Label(root, textvariable=status_var, font=("Arial", 9), fg="gray").pack(side=tk.BOTTOM, pady=10)
+tk.Label(action_frame, textvariable=status_var, font=("Arial", 9, "bold"), fg="#2196F3").pack(pady=5)
+
+# Footer / Citation Section
+footer_frame = tk.Frame(root)
+footer_frame.pack(side=tk.BOTTOM, fill=tk.X, padx=10, pady=10)
+
+tk.Frame(footer_frame, height=1, bg="#ddd").pack(fill=tk.X, pady=(0, 10)) # Subtle divider line
+tk.Label(footer_frame, text="Version: 1.0 (March 2026)", font=("Arial", 8), fg="gray").pack()
+tk.Label(footer_frame, text="Karim, ME. (2026). AI Comic Panel Extractor. GitHub. https://github.com/ehsanx/Comic-Panel-Extractor", font=("Arial", 8), fg="gray", wraplength=550, justify=tk.CENTER).pack()
 
 root.mainloop()
