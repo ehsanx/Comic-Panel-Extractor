@@ -8,7 +8,7 @@ tags:
   - Python
 authors:
   - name: M. Ehsan Karim
-    orcid: https://orcid.org/0000-0002-0346-2871
+    orcid: 0000-0002-0346-2871
     affiliation: 1
 affiliations:
   - name: School of Population and Public Health, The University of British Columbia
