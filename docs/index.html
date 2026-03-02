@@ -128,6 +128,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </i> 
 <span class="menu-text"></span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./technical.html"> 
+<span class="menu-text">Technical note</span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -144,12 +148,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#core-engine-logic" id="toc-core-engine-logic" class="nav-link active" data-scroll-target="#core-engine-logic">Core Engine Logic</a>
-  <ul class="collapse">
-  <li><a href="#the-process" id="toc-the-process" class="nav-link" data-scroll-target="#the-process">The Process</a></li>
-  </ul></li>
+  <li><a href="#core-engine-logic" id="toc-core-engine-logic" class="nav-link active" data-scroll-target="#core-engine-logic">Core Engine Logic</a></li>
   <li><a href="#deployment-options" id="toc-deployment-options" class="nav-link" data-scroll-target="#deployment-options">Deployment Options</a></li>
   <li><a href="#testing-archives" id="toc-testing-archives" class="nav-link" data-scroll-target="#testing-archives">Testing &amp; Archives</a></li>
+  <li><a href="#technical-details-known-limitations" id="toc-technical-details-known-limitations" class="nav-link" data-scroll-target="#technical-details-known-limitations">Technical Details &amp; Known Limitations</a></li>
   <li><a href="#citation" id="toc-citation" class="nav-link" data-scroll-target="#citation">Citation</a></li>
   </ul>
 </nav>
@@ -192,16 +194,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="core-engine-logic" class="level2">
 <h2 class="anchored" data-anchor-id="core-engine-logic">Core Engine Logic</h2>
 <p>The extraction engine uses <strong>OpenCV 4.9.0.80</strong> to simulate human visual perception of a page layout.</p>
-<section id="the-process" class="level3">
-<h3 class="anchored" data-anchor-id="the-process">The Process</h3>
+<p><strong>The Process</strong>:</p>
 <ol type="1">
-<li><strong>Grayscale Conversion:</strong> Strips color to focus on edge contrast.</li>
-<li><strong>Binary Thresholding:</strong> Isolates ink from the “noise” of aged or yellowed paper.</li>
-<li><strong>Dilation:</strong> A mathematical morphology step to close small gaps in hand-drawn or faded panel borders.</li>
-<li><strong>Contour Detection:</strong> Employs <code>cv2.findContours</code> to draw final bounding boxes around identified panels.</li>
+<li><strong>Grayscale &amp; Binarization:</strong> Strips color and applies Otsu thresholding. If the page is heavily yellowed or unevenly lit, it automatically falls back to Adaptive Gaussian thresholding to isolate ink from paper.</li>
+<li><strong>Morphological Closing:</strong> Applies a scale-aware mathematical closing step to bridge small gaps in hand-drawn or faded panel borders without over-thickening lines.</li>
+<li><strong>Contour Detection:</strong> Employs <code>cv2.findContours</code> (using <code>RETR_EXTERNAL</code>) to draw bounding boxes around outer panel regions, intentionally ignoring internal dialogue balloons.</li>
+<li><strong>Filtering &amp; Sorting:</strong> Deduplicates overlapping boxes using IoU-based Non-Maximum Suppression (NMS) and dynamically sorts panels into a proper reading order based on median panel heights.</li>
 </ol>
 <hr>
-</section>
 </section>
 <section id="deployment-options" class="level2">
 <h2 class="anchored" data-anchor-id="deployment-options">Deployment Options</h2>
@@ -255,6 +255,18 @@ Strict Environment Requirements
 <li><a href="https://digitalcomicmuseum.com/">Digital Comic Museum</a></li>
 <li><a href="https://comicbookplus.com/">Comic Book Plus</a></li>
 <li><a href="https://archive.org/details/comics">Internet Archive</a></li>
+</ul>
+<hr>
+</section>
+<section id="technical-details-known-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="technical-details-known-limitations">Technical Details &amp; Known Limitations</h2>
+<p><strong>How it works:</strong> The engine uses OpenCV to convert each page to grayscale and applies an Otsu/Adaptive binary threshold to isolate the ink. It then uses morphological closing to bridge gaps in panel borders, and contour detection (<code>cv2.findContours</code>) to draw candidate bounding boxes. Finally, it filters out noise based on aspect ratios, discards overlapping regions via IoU Non-Maximum Suppression (NMS), and calculates reading order using DPI-independent row clustering. See <a href="technical.html">technical notes</a> for further details.</p>
+<p><strong>Where it might fail (Please read):</strong> Because this relies on visual heuristics rather than publisher-provided metadata, it may not work in some cases. You may experience incorrect crops or missed panels under the following conditions:</p>
+<ul>
+<li><strong>Overlapping Panels / Broken Gutters:</strong> If a character’s arm reaches outside a panel and breaks the gutter line, the algorithm may merge two panels together.</li>
+<li><strong>Non-Rectangular / Splash Pages:</strong> Circular panels, extreme diagonals, or chaotic splash pages without clear borders will likely confuse the bounding box logic.</li>
+<li><strong>Zero-Gutter / Full Bleed:</strong> If the page has no gutters at all (the art goes entirely to the edge of the page), the algorithm cannot slice it.</li>
+<li><strong>Floating Text:</strong> Text or dialogue balloons that float in the absolute white space outside of a bordered panel may be ignored by the cropper.</li>
 </ul>
 <hr>
 </section>

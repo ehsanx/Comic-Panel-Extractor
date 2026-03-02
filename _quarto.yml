@@ -9,6 +9,8 @@ website:
       - icon: github
         href: https://github.com/ehsanx/Comic-Panel-Extractor
         aria-label: GitHub
+      - text: "Technical note"          
+        href: technical.qmd        
 
 format:
   html:

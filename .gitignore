@@ -2,3 +2,4 @@ runtime/
 .Rhistory
 
 /.quarto/
+.Rproj.user

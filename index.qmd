@@ -27,11 +27,12 @@ By detecting individual panel boundaries, it transforms static, hard-to-read pag
 
 The extraction engine uses **OpenCV 4.9.0.80** to simulate human visual perception of a page layout. 
 
-### The Process
-1. **Grayscale Conversion:** Strips color to focus on edge contrast.
-2. **Binary Thresholding:** Isolates ink from the "noise" of aged or yellowed paper.
-3. **Dilation:** A mathematical morphology step to close small gaps in hand-drawn or faded panel borders.
-4. **Contour Detection:** Employs `cv2.findContours` to draw final bounding boxes around identified panels.
+**The Process**:
+
+1. **Grayscale & Binarization:** Strips color and applies Otsu thresholding. If the page is heavily yellowed or unevenly lit, it automatically falls back to Adaptive Gaussian thresholding to isolate ink from paper.
+2. **Morphological Closing:** Applies a scale-aware mathematical closing step to bridge small gaps in hand-drawn or faded panel borders without over-thickening lines.
+3. **Contour Detection:** Employs `cv2.findContours` (using `RETR_EXTERNAL`) to draw bounding boxes around outer panel regions, intentionally ignoring internal dialogue balloons.
+4. **Filtering & Sorting:** Deduplicates overlapping boxes using IoU-based Non-Maximum Suppression (NMS) and dynamically sorts panels into a proper reading order based on median panel heights.
 
 ---
 
@@ -81,6 +82,21 @@ The bounding box algorithm is specifically tuned for the narrow gutters and ink-
 * [Digital Comic Museum](https://digitalcomicmuseum.com/)
 * [Comic Book Plus](https://comicbookplus.com/)
 * [Internet Archive](https://archive.org/details/comics)
+
+---
+
+## Technical Details & Known Limitations
+
+**How it works:**
+The engine uses OpenCV to convert each page to grayscale and applies an Otsu/Adaptive binary threshold to isolate the ink. It then uses morphological closing to bridge gaps in panel borders, and contour detection (`cv2.findContours`) to draw candidate bounding boxes. Finally, it filters out noise based on aspect ratios, discards overlapping regions via IoU Non-Maximum Suppression (NMS), and calculates reading order using DPI-independent row clustering. See [technical notes](technical.html) for further details.
+
+**Where it might fail (Please read):**
+Because this relies on visual heuristics rather than publisher-provided metadata, it may not work in some cases. You may experience incorrect crops or missed panels under the following conditions:
+
+* **Overlapping Panels / Broken Gutters:** If a character's arm reaches outside a panel and breaks the gutter line, the algorithm may merge two panels together.
+* **Non-Rectangular / Splash Pages:** Circular panels, extreme diagonals, or chaotic splash pages without clear borders will likely confuse the bounding box logic.
+* **Zero-Gutter / Full Bleed:** If the page has no gutters at all (the art goes entirely to the edge of the page), the algorithm cannot slice it.
+* **Floating Text:** Text or dialogue balloons that float in the absolute white space outside of a bordered panel may be ignored by the cropper.
 
 ---
 
